@@ -67,6 +67,8 @@ public static class CustomNightManager
       if (animatronic.timeLeftToMove.Value > animID.GetMaxMovementCoolDownFromAI(animID.GetSelectedAiLevel()) && GracePeriodPassed) animatronic.timeLeftToMove.Value = animID.GetMaxMovementCoolDownFromAI(animID.GetSelectedAiLevel());
     }
 
+    if (NightSettings.DisableFreddyWind == 1) GlobalCameraSystem.Instance.server_FreddyWind = 0;
+
     if (NightSettings.InfiniteEnergy == 1 && PlayerRoleManager.Instance.purpleGuyBehaviour.energy.Value != 800)
     {
       PlayerRoleManager.Instance.purpleGuyBehaviour.energy.Value = 800;
