@@ -81,15 +81,8 @@ public static class CustomNightManager
 
     Zap endo = AnimatronicManager.Instance.zap;
 
-    switch (endo.enabled)
-    {
-      case true when NightSettings.EarlyFreeEndo == 1:
-        endo.isApproachingPlayer.Value = false;
-        break;
-      case false:
-        endo.moveSpeed = 0;
-        break;
-    }
+    if (endo.enabled) endo.moveSpeed = 0;;
+    
   }
 
   public static void SetCustomAiLevel(this AnimatronicID animID, float ai)
@@ -126,22 +119,12 @@ public static class CustomNightManager
         continue;
 
       if (anim.IsZap || anim.IsGoldenFreddy)
-        InitialiseSpecial(anim);
+        anim.Initialise();
       else
         anim.gameplayLoop = anim.StartCoroutine(anim.GameplayLoop());
     }
   }
-
-  private static void InitialiseSpecial(Animatronic anim)
-  {
-    anim.Initialise();
-
-    if (anim.enabled && anim.IsZap)
-    {
-      if (NightSettings.EarlyFreeEndo == 1) anim.gameplayLoop ??= anim.StartCoroutine(anim.GameplayLoop());
-    }
-  }
-
+  
   private static void DebugLogs()
   {
 #if MELON
@@ -153,7 +136,6 @@ public static class CustomNightManager
     Melon<CustomNightCore>.Logger.Msg($"SET STARTING RESERVE POWER TO {NightSettings.StartingReserveEnergy}%");
     Melon<CustomNightCore>.Logger.Msg($"SET INFINITE PURPLE ENERGY TO {NightSettings.InfiniteEnergy == 1}");
     Melon<CustomNightCore>.Logger.Msg($"SET DISABLE WORDLE TO {NightSettings.DisableWordle == 1}");
-    Melon<CustomNightCore>.Logger.Msg($"SET EARLY FREE ENDO TO {NightSettings.EarlyFreeEndo == 1}");
 #endif
   }
 }

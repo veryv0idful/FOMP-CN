@@ -41,9 +41,7 @@ public sealed class CustomNightSettings
 
     [Setting(CustomNightPanel.Tab.General, "Force janitor last man standing", 0, 1, toggle: true)]
     public float ForceJanitorLms = 0f;
-
-    [Setting(CustomNightPanel.Tab.General, "Let endo roam early <color=red>(unstable)</color>", 0, 1, toggle: true)]
-    public float EarlyFreeEndo = 0f;
+    
 
     [Setting(CustomNightPanel.Tab.Power, "Starting power", 0, 10000, 5)]
     public float StartingPower = 100;
