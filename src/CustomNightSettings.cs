@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Reflection;
+using CustomNight.Util;
 
 namespace CustomNight;
 
@@ -25,7 +26,7 @@ public sealed class CustomNightSettings
             .Where(x => x.Attr != null)
             .ToArray();
     
-    public float[] SelectedAiLevels = [-1, -1, -1, -1, -1, -1];
+    public float[] SelectedAiLevels = [.. Enumerable.Repeat(-1f, AiManager.AnimatronicIDs.Length)];
 
     [Setting(CustomNightPanel.Tab.General, "Night minutes", 1, 360)]
     public float NightTime = 6;

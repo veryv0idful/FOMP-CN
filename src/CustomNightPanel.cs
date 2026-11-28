@@ -138,22 +138,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
                 _contentlayout.childForceExpandHeight = true;
                 RectTransform AnimatronicsContent = Content.CreateUIObject("AnimatronicsContent");
                 
-                GridLayoutGroup animatronicLayOut = AnimatronicsContent.gameObject.AddComponent<GridLayoutGroup>();
-                animatronicLayOut.padding = new RectOffset
-                {
-                    left = 10,
-                    right = 10,
-                    top = 5,
-                    bottom = 10
-                };
-                animatronicLayOut.spacing = new Vector2(5, 5);
-                animatronicLayOut.childAlignment = TextAnchor.UpperCenter;
-                
-                animatronicLayOut.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                animatronicLayOut.constraintCount = 3;
-                animatronicLayOut.cellSize = new Vector2(190f, 250f);
-                
-                foreach (AnimatronicID animatronicID in AiUtil.AnimatronicIDs) BuildAnimatronicField(animatronicLayOut.transform,animatronicID);
+                foreach (AnimatronicID animatronicID in AiManager.AnimatronicIDs) BuildAnimatronicField(AnimatronicsContent.transform,animatronicID);
                 break;
             }
         }
@@ -161,7 +146,27 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
 
     public static void BuildAnimatronicField(Transform parent,AnimatronicID animatronicID)
     {
-        RectTransform root = parent.CreateImage(animatronicID.ToString(),new Color(0.2f,0.2f,0.2f)).rectTransform;
+        
+        GridLayoutGroup animatronicLayOut = parent.gameObject.GetComponent<GridLayoutGroup>();
+        if (!animatronicLayOut)
+        {
+            animatronicLayOut = parent.gameObject.AddComponent<GridLayoutGroup>();
+            animatronicLayOut.padding = new RectOffset
+            {
+                left = 10,
+                right = 10,
+                top = 5,
+                bottom = 10
+            };
+            animatronicLayOut.spacing = new Vector2(5, 5);
+            animatronicLayOut.childAlignment = TextAnchor.UpperCenter;
+
+            animatronicLayOut.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            animatronicLayOut.constraintCount = 3;
+            animatronicLayOut.cellSize = new Vector2(190f, 250f);
+        }
+
+        RectTransform root = animatronicLayOut.transform.CreateImage(animatronicID.ToString(),new Color(0.2f,0.2f,0.2f)).rectTransform;
         root.gameObject.AddComponent<LayoutElement>().preferredHeight = 250;
 
         Text Title = root.CreateText("Title", animatronicID.ToString(),40);
