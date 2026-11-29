@@ -23,7 +23,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
     private GraphicRaycaster _canvasRayCaster;
     public Text TabTitle { get; private set; }
 
-    public Tab CurrentTab { get; private set; } = Tab.AI;
+    public SettingType CurrentShownType { get; private set; } = SettingType.AI;
     public bool Shown { get; private set; } = false;
     public RectTransform Content { get; private set; }
 
@@ -78,7 +78,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         titleBackGround.rectTransform.pivot = new(0.5f, 1);
         titleBackGround.rectTransform.SetAnchors(new(0, 1), new(1, 1), new(10, -100), new(-10, -10));
 
-        TabTitle = titleBackGround.transform.CreateText("Tab Title", CurrentTab.ToString(),48);
+        TabTitle = titleBackGround.transform.CreateText("Tab Title", CurrentShownType.ToString(),48);
         TabTitle.rectTransform.SetAnchors(Vector2.zero, Vector2.one); 
         TabTitle.alignment = TextAnchor.MiddleCenter;
         
@@ -95,25 +95,25 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
     }
     public void SwitchTab(bool next)
     {
-        int count = Enum.GetValues(typeof(Tab)).Length;
-        int index = (int)CurrentTab + (next ? 1 : -1);
+        int count = Enum.GetValues(typeof(SettingType)).Length;
+        int index = (int)CurrentShownType + (next ? 1 : -1);
 
-        CurrentTab = (Tab)((index + count) % count);
+        CurrentShownType = (SettingType)((index + count) % count);
 
-        TabTitle.text = CurrentTab.ToString();
+        TabTitle.text = CurrentShownType.ToString();
         if (_blip == null)
             _blip = ResourceUtil.GetEmbeddedAudioClip("CustomNight.assets.blip.wav", "BLIP");
         _blip.PlayAudioClip();
         RefreshContent(); 
     }
     
-    private void BuildSettingsForTab(Tab tab)
+    private void BuildSettingsForTab(SettingType tab)
     {
         _contentlayout.childForceExpandHeight = false;
 
         foreach ((FieldInfo field, SettingAttribute attr) in CustomNightSettings.Settings)
         {
-            if (attr.Tab != tab) continue;
+            if (attr.Type != tab) continue;
 
             BuildField(Content.transform, attr.Name,
                 () => attr.Read(field, NightSettings),
@@ -125,7 +125,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
     public void RefreshContent()
     {
         ClearContent();
-        if (CurrentTab == Tab.AI)
+        if (CurrentShownType == SettingType.AI)
         {
             _contentlayout.childForceExpandHeight = true;
             RectTransform AnimatronicsContent = Content.CreateUIObject("AnimatronicsContent");
@@ -136,7 +136,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         else
         {
             _contentlayout.childForceExpandHeight = false;
-            BuildSettingsForTab(CurrentTab);
+            BuildSettingsForTab(CurrentShownType);
         }
     }
 
@@ -174,8 +174,8 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         Icon.rectTransform.SetAnchors(new(0, 1), new(1, 1), new(0, -200), new(0, -50));
         Icon.sprite = ResourceUtil.LoadEmbeddedSprite($"CustomNight.assets.{animatronicProfile.IconName ?? animatronicID.ToString()}.png");
 
-        float get() => NightSettings.GetAi(animatronicID);
-        void set(float ai) => NightSettings.SetAi(animatronicID,ai);
+        int get() => NightSettings.GetAi(animatronicID);
+        void set(int ai) => NightSettings.SetAi(animatronicID,ai);
         
         
 
@@ -218,8 +218,8 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         {
             if ((get() == 100 && dir > 0) || (get() == -1 && dir < 0)) return;
             int holdMultiplier = 1 << Math.Min((int)(heldTime / 0.5f), 6);
-            float baseStep = Input.GetKey(KeyCode.LeftShift) ? 5 : 1;
-            float step = baseStep * holdMultiplier;
+            int baseStep = Input.GetKey(KeyCode.LeftShift) ? 5 : 1;
+            int step = baseStep * holdMultiplier;
 
             set(Mathf.Clamp(get() + dir * step, -1, 100));
             UpdateValue();
@@ -311,12 +311,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
     }
 
 
-    public enum Tab
-    {
-        AI,
-        General,
-        Power
-    }
+
 }
 
 

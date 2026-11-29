@@ -70,6 +70,6 @@ public static class AiManager
     public static AnimatronicProfile GetProfile(this AnimatronicID id) =>
         Profiles.TryGetValue(id, out AnimatronicProfile profile) ? profile : new(10f, 0f);
     
-    public static float GetMaxMovementCooldown(this AnimatronicID id, float ai) => id.GetProfile().GetMaxCooldown(ai);
+    public static float GetMaxMovementCooldown(this AnimatronicID id, float ai) => ai < 0 ? id.GetAnimatronic().currentMovementWaitTime.Value : id.GetProfile().GetMaxCooldown(ai);
 }
 

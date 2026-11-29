@@ -54,8 +54,30 @@ public static class WaitBeforeMovingPatch
             {
                 slowness = Mathf.Max(0.0001f, freddy.GetSlownessFromWindTeir());
             }
+            
+            
+            bool alternate = CustomNightManager.NightSettings.AlternateFreddy;
+            GlobalCameraSystem cams = GlobalCameraSystem.Instance;
 
-            timeLeftToMove.Value -= dt / slowness;
+            if (!alternate)
+            {
+                timeLeftToMove.Value -= dt / slowness;
+            }
+            else
+            {
+                switch (cams.FreddyWind)
+                {
+                    case <= 0f:
+                        timeLeftToMove.Value -= dt;
+                        break;
+                    case > 0.5f:
+                        cams.server_FreddyWind = 0.5f;
+                        break;
+                }
+            }
+
+
+
 
             if (timeLeftToMove.Value > 0f)
             {

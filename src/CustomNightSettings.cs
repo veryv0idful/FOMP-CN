@@ -4,12 +4,16 @@ using CustomNight.Util;
 
 namespace CustomNight;
 
-
+public enum SettingType
+{
+    AI,
+    General,
+}
 
 [AttributeUsage(AttributeTargets.Field)]
-public sealed class SettingAttribute(CustomNightPanel.Tab tab, string name, float min = 0, float max = 1, float step = 1) : Attribute
+public sealed class SettingAttribute(SettingType type, string name, float min = 0, float max = 1, float step = 1) : Attribute
 {
-    public CustomNightPanel.Tab Tab { get; } = tab;
+    public SettingType Type { get; } = type;
     public string Name { get; } = name;
     public float Min { get; } = min;
     public float Max { get; } = max;
@@ -36,8 +40,8 @@ public sealed class SettingAttribute(CustomNightPanel.Tab tab, string name, floa
 
 public sealed class CustomNightSettings
 {
-    public float GetAi(AnimatronicID animid) => SelectedAiLevels[(int)animid];
-    public void SetAi(AnimatronicID animid,float ai) => SelectedAiLevels[(int)animid] = ai;
+    public int GetAi(AnimatronicID animid) => SelectedAiLevels[(int)animid];
+    public void SetAi(AnimatronicID animid,int ai) => SelectedAiLevels[(int)animid] = ai;
 
     
     public static readonly (FieldInfo Field, SettingAttribute Attr)[] Settings =
@@ -47,32 +51,33 @@ public sealed class CustomNightSettings
             .Where(x => x.Attr != null)
             .ToArray();
     
-    private float[] SelectedAiLevels = [.. Enumerable.Repeat(-1f, AiManager.AnimatronicIDs.Length)];
+    private int[] SelectedAiLevels = [.. Enumerable.Repeat(-1, AiManager.AnimatronicIDs.Length)];
 
-    [Setting(CustomNightPanel.Tab.General, "Night minutes", 1, 360)]
+    [Setting(SettingType.General, "Night minutes", 1, 360)]
     public float NightTime = 6;
-
-    [Setting(CustomNightPanel.Tab.General, "Grace period", 1, 30)]
-    public float GracePeriod = 9;
-
-    [Setting(CustomNightPanel.Tab.General, "Infinite purple guy energy")]
-    public bool InfiniteEnergy = false;
-
-    [Setting(CustomNightPanel.Tab.General, "Disable wordle")]
-    public bool DisableWordle = false;
-
-    [Setting(CustomNightPanel.Tab.General, "Force janitor last man standing")]
-    public bool ForceJanitorLms = false;
     
-    [Setting(CustomNightPanel.Tab.General, "Disable freddy winding")]
-    public bool DisableFreddyWind = false;
-
-    [Setting(CustomNightPanel.Tab.Power, "Starting power", 0, 10000, 5)]
+    [Setting(SettingType.General, "Starting power", 0, 10000, 5)]
     public float StartingPower = 100;
 
-    [Setting(CustomNightPanel.Tab.Power, "Max power", 0, 10000, 5)]
+    [Setting(SettingType.General, "Max power", 0, 10000, 5)]
     public float MaxPower = 100;
 
-    [Setting(CustomNightPanel.Tab.Power, "Starting generator reserve", 0, 10000, 5)]
+    [Setting(SettingType.General, "Starting generator reserve", 0, 10000, 5)]
     public float StartingReserveEnergy = 0f;
+
+    [Setting(SettingType.General, "Grace period", 1, 30)]
+    public float GracePeriod = 9;
+
+    [Setting(SettingType.General, "Infinite purple guy energy")]
+    public bool InfiniteEnergy = false;
+
+    [Setting(SettingType.General, "Disable wordle")]
+    public bool DisableWordle = false;
+
+    [Setting(SettingType.General, "Force janitor last man standing")]
+    public bool ForceJanitorLms = false;
+    
+    [Setting(SettingType.General, "Alternate freddy movement")]
+    public bool AlternateFreddy = false;
+    
 }
