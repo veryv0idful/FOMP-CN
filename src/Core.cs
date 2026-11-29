@@ -25,7 +25,7 @@ public class CustomNightCore : MelonMod
     {
         ClassInjector.RegisterTypeInIl2Cpp<CustomNightBehaviour>();
 
-        GameObject go = new GameObject("[CustomNight_Runner]");
+        GameObject go = new("[CustomNight_Runner]");
         UnityEngine.Object.DontDestroyOnLoad(go);
         go.AddComponent<CustomNightBehaviour>();
     }

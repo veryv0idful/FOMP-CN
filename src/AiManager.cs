@@ -4,7 +4,7 @@ namespace CustomNight.Util;
 
 public enum AnimatronicID { Freddy, Bonnie, Chica, Foxy, Zap, Golden }
 
-public sealed class AnimatronicProfile(float BaseCooldown, float DecayRate,string displayName = null,string iconName = null, Action<Animatronic, float> onAiSet = null)
+public sealed class AnimatronicProfile(float baseCooldown, float decayRate,string displayName = null,string iconName = null, Action<Animatronic, float> onAiSet = null)
 {
     public string DisplayName { get; } = displayName;
     public string IconName { get; } = iconName;
@@ -16,7 +16,7 @@ public sealed class AnimatronicProfile(float BaseCooldown, float DecayRate,strin
     {
         <= 0   => float.PositiveInfinity,
         >= 100 => 0.001f,
-        _      => BaseCooldown * Mathf.Exp(-DecayRate * ai),
+        _      => baseCooldown * Mathf.Exp(-decayRate * ai),
     };
 
     public float GetMaxCooldown(float ai) => GetCooldown(ai) * 3;
@@ -29,20 +29,20 @@ public static class AiManager
     
     private static readonly Dictionary<AnimatronicID, AnimatronicProfile> Profiles = new()
     {
-        [AnimatronicID.Freddy] = new(20f, 0.0756f, "Freddy"),
-        [AnimatronicID.Bonnie] = new(6f,  0.0203f , "Bonnie"),
-        [AnimatronicID.Chica]  = new(7f,  0.0254f, "Chica"),
-        [AnimatronicID.Foxy] = new(10f, 0.0445f, "Foxy", onAiSet:(anim, ai) =>
-            anim.TryCast<Foxy>().currentAttackAttempt.Value = (byte)GetFoxyPreAttacks(ai)),
-        [AnimatronicID.Zap]    = new(15f, 0.0602f , "Endo"),
-        [AnimatronicID.Golden] = new(20f, 0.0756f , "Golden Freddy"),
+        [AnimatronicID.Freddy] = new(20f, 0.0756f, "Freddy","Freddy"),
+        [AnimatronicID.Bonnie] = new(6f,  0.0203f , "Bonnie","Bonnie"),
+        [AnimatronicID.Chica]  = new(7f,  0.0254f, "Chica","Chica"),
+        [AnimatronicID.Foxy] = new(10f, 0.0445f, "Foxy","Foxy", onAiSet:(anim, ai) =>
+            anim.Cast<Foxy>().currentAttackAttempt.Value = (byte)GetFoxyPreAttacks(ai)),
+        [AnimatronicID.Zap]    = new(15f, 0.0602f , "Endo","Zap"),
+        [AnimatronicID.Golden] = new(20f, 0.0756f , "Golden Freddy","Golden"),
         
     };
 
 
     public static void SetCustomAiLevel(this AnimatronicID animID, float ai)
     {
-        if (ai == -1) return;
+        if (ai < 0) return;
         Animatronic animatronic = animID.GetAnimatronic();
         AnimatronicProfile animProfile = animID.GetProfile();
 
@@ -70,11 +70,6 @@ public static class AiManager
     public static AnimatronicProfile GetProfile(this AnimatronicID id) =>
         Profiles.TryGetValue(id, out AnimatronicProfile profile) ? profile : new(10f, 0f);
     
-    public static float GetMaxMovementCoolDown(this AnimatronicID id, float ai) => id.GetProfile().GetMaxCooldown(ai);
-    public static float GetSelectedAiLevel(this AnimatronicID animid) => CustomNightManager.NightSettings.SelectedAiLevels[(int)animid];
-    public static void SetSelectedAI(this AnimatronicID animid,float ai) => CustomNightManager.NightSettings.SelectedAiLevels[(int)animid] = ai;
-
-    public static string GetDisplayName(this AnimatronicID animid) => animid.GetProfile().DisplayName ?? "NULL";
-    public static string GetIconName(this AnimatronicID animid) => animid.GetProfile().IconName ?? "NULL";
+    public static float GetMaxMovementCooldown(this AnimatronicID id, float ai) => id.GetProfile().GetMaxCooldown(ai);
 }
 

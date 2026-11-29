@@ -33,7 +33,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
     public static void Init()
     {
         if (Instance) return;
-        GameObject go = new GameObject("CustomNightPanel");
+        GameObject go = new("CustomNightPanel");
         DontDestroyOnLoad(go);
         Instance = go.AddComponent<CustomNightPanel>();
     }
@@ -48,21 +48,21 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         RootCanvas.sortingOrder = 666;
 
         _canvasScalar.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        _canvasScalar.referenceResolution = new Vector2(1920, 1080);
+        _canvasScalar.referenceResolution = new(1920, 1080);
         _canvasScalar.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         _canvasScalar.matchWidthOrHeight = 0.5f;
         
         
         Image background = RootTransform.CreateImage("BackGround");
-        background.rectTransform.SetAnchors(new Vector2(0.2f, 0.2f), new Vector2(0.8f, 0.8f));
-        background.color = new Color(0.2f,0.2f,0.2f);
+        background.rectTransform.SetAnchors(new(0.2f, 0.2f), new(0.8f, 0.8f));
+        background.color = new(0.2f,0.2f,0.2f);
         
         Content = RootTransform.CreateUIObject("TabContent");
-        Content.SetAnchors(new Vector2(0.2f, 0.2f), new Vector2(0.8f, 0.8f),new Vector2(10,10),new Vector2(-10,-110));
-        Content.gameObject.AddComponent<Image>().color = new Color(0f,0f,0f,0.6f);
+        Content.SetAnchors(new(0.2f, 0.2f), new(0.8f, 0.8f),new(10,10),new(-10,-110));
+        Content.gameObject.AddComponent<Image>().color = new(0f,0f,0f,0.6f);
         
         _contentlayout = Content.gameObject.AddComponent<VerticalLayoutGroup>();
-        _contentlayout.padding = new RectOffset
+        _contentlayout.padding = new()
         {
             left = 10,
             right = 10,
@@ -75,20 +75,20 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         _contentlayout.childControlHeight = true;
         
         Image titleBackGround = background.transform.CreateImage("Tab Title Background", new Color(0f, 0f, 0f, 0.6f));
-        titleBackGround.rectTransform.pivot = new Vector2(0.5f, 1);
-        titleBackGround.rectTransform.SetAnchors(new Vector2(0, 1), new Vector2(1, 1), new Vector2(10, -100), new Vector2(-10, -10));
+        titleBackGround.rectTransform.pivot = new(0.5f, 1);
+        titleBackGround.rectTransform.SetAnchors(new(0, 1), new(1, 1), new(10, -100), new(-10, -10));
 
         TabTitle = titleBackGround.transform.CreateText("Tab Title", CurrentTab.ToString(),48);
         TabTitle.rectTransform.SetAnchors(Vector2.zero, Vector2.one); 
         TabTitle.alignment = TextAnchor.MiddleCenter;
         
         Button leftButton = titleBackGround.transform.CreateButton("Prev Button","<", 40);
-                                                                  leftButton.GetComponent<RectTransform>().SetAnchors(new Vector2(0, 0), new Vector2(0, 1), new Vector2(10, 10), new Vector2(90, -10));
-        leftButton.GetComponent<Image>().color = new Color(1, 1, 1, 0.2f);
+                                                                  leftButton.GetComponent<RectTransform>().SetAnchors(new(0, 0), new(0, 1), new(10, 10), new(90, -10));
+        leftButton.GetComponent<Image>().color = new(1, 1, 1, 0.2f);
 
         Button rightButton = titleBackGround.transform.CreateButton("Next Button",">", 40);
-        rightButton.GetComponent<RectTransform>().SetAnchors(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-90, 10), new Vector2(-10, -10));
-        rightButton.GetComponent<Image>().color = new Color(1, 1, 1, 0.2f);
+        rightButton.GetComponent<RectTransform>().SetAnchors(new(1, 0), new(1, 1), new(-90, 10), new(-10, -10));
+        rightButton.GetComponent<Image>().color = new(1, 1, 1, 0.2f);
         
         leftButton.AddHoldRepeat(HeldTime => SwitchTab(false));
         rightButton.AddHoldRepeat(HeldTime => SwitchTab(true));
@@ -115,87 +115,84 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         {
             if (attr.Tab != tab) continue;
 
-            FieldInfo f = field;
             BuildField(Content.transform, attr.Name,
-                () => (float)f.GetValue(NightSettings)!,
-                v => f.SetValue(NightSettings, v),
-                attr.Min, attr.Max, attr.Step, attr.Toggle);
+                () => attr.Read(field, NightSettings),
+                v => attr.Write(field, NightSettings, v),
+                attr.Min, attr.Max, attr.Step, attr.IsToggle(field));
         }
     }
 
     public void RefreshContent()
-    { 
+    {
         ClearContent();
-        switch (CurrentTab)
+        if (CurrentTab == Tab.AI)
         {
-            case Tab.General:
-            case Tab.Power:
-                _contentlayout.childForceExpandHeight = false;
-                BuildSettingsForTab(CurrentTab);
-                break;
-            case Tab.AI:
-            {
-                _contentlayout.childForceExpandHeight = true;
-                RectTransform AnimatronicsContent = Content.CreateUIObject("AnimatronicsContent");
-                
-                foreach (AnimatronicID animatronicID in AiManager.AnimatronicIDs) BuildAnimatronicField(AnimatronicsContent.transform,animatronicID);
-                break;
-            }
+            _contentlayout.childForceExpandHeight = true;
+            RectTransform AnimatronicsContent = Content.CreateUIObject("AnimatronicsContent");
+
+            foreach (AnimatronicID animatronicID in AiManager.AnimatronicIDs)
+                BuildAnimatronicField(AnimatronicsContent.transform, animatronicID);
+        }
+        else
+        {
+            _contentlayout.childForceExpandHeight = false;
+            BuildSettingsForTab(CurrentTab);
         }
     }
 
     public static void BuildAnimatronicField(Transform parent,AnimatronicID animatronicID)
     {
+        AnimatronicProfile animatronicProfile = animatronicID.GetProfile();
         
         GridLayoutGroup animatronicLayOut = parent.gameObject.GetComponent<GridLayoutGroup>();
         if (!animatronicLayOut)
         {
             animatronicLayOut = parent.gameObject.AddComponent<GridLayoutGroup>();
-            animatronicLayOut.padding = new RectOffset
+            animatronicLayOut.padding = new()
             {
                 left = 10,
                 right = 10,
                 top = 5,
                 bottom = 10
             };
-            animatronicLayOut.spacing = new Vector2(5, 5);
+            animatronicLayOut.spacing = new(5, 5);
             animatronicLayOut.childAlignment = TextAnchor.UpperCenter;
 
             animatronicLayOut.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             animatronicLayOut.constraintCount = 3;
-            animatronicLayOut.cellSize = new Vector2(190f, 250f);
+            animatronicLayOut.cellSize = new(190f, 250f);
         }
 
         RectTransform root = animatronicLayOut.transform.CreateImage(animatronicID.ToString(),new Color(0.2f,0.2f,0.2f)).rectTransform;
         root.gameObject.AddComponent<LayoutElement>().preferredHeight = 250;
 
-        Text Title = root.CreateText("Title", animatronicID.ToString(),40);
-        Title.rectTransform.SetAnchors(new Vector2(0,1),new Vector2(1,1),new Vector2(0,-50),new Vector2(0,0));
+        Text Title = root.CreateText("Title", animatronicProfile.DisplayName ?? animatronicID.ToString(),25);
+        Title.rectTransform.SetAnchors(new(0,1),new(1,1),new(0,-50),new(0,0));
         Title.alignment = TextAnchor.MiddleCenter;
 
         Image Icon = root.CreateImage("Icon");
-        Icon.rectTransform.SetAnchors(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -200), new Vector2(0, -50));
-        Icon.sprite = ResourceUtil.LoadEmbeddedSprite($"CustomNight.assets.{animatronicID.ToString()}.png");
+        Icon.rectTransform.SetAnchors(new(0, 1), new(1, 1), new(0, -200), new(0, -50));
+        Icon.sprite = ResourceUtil.LoadEmbeddedSprite($"CustomNight.assets.{animatronicProfile.IconName ?? animatronicID.ToString()}.png");
 
-        float get() => animatronicID.GetSelectedAiLevel();
-        void set(float AI) => animatronicID.SetSelectedAI(AI);
+        float get() => NightSettings.GetAi(animatronicID);
+        void set(float ai) => NightSettings.SetAi(animatronicID,ai);
         
         
 
         Button minus = root.CreateButton("Minus", "–", 28);
         minus.image.color = Color.red;
         minus.GetComponent<RectTransform>()
-            .SetAnchors(new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -250), new Vector2(50, -200));
+            .SetAnchors(new(0, 1), new(0, 1), new(0, -250), new(50, -200));
 
         Text value = root.CreateText("Value", "", 24);
         value.alignment = TextAnchor.MiddleCenter;
         value.rectTransform.GetComponent<RectTransform>()
-            .SetAnchors(new Vector2(0, 1), new Vector2(1, 1), new Vector2(50, -250), new Vector2(-50, -200));
+            .SetAnchors(new(0, 1), new(1, 1), new(50, -250), new(-50, -200));
 
         Button plus = root.CreateButton("Plus", "+", 28);
         RectTransform plusRect = plus.GetComponent<RectTransform>();
-        plusRect.pivot = new Vector2(1, 1);
-        plusRect.SetAnchors(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-50, -250), new Vector2(0, -200));
+        plusRect.pivot = new(1, 1);
+        plusRect.SetAnchors(new(1, 1), new(1, 1), new(-50, -250), new(0, -200));
         plus.image.color = Color.green;
         
         
@@ -205,10 +202,10 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
             float v = get();
             value.text = v == -1 ? "Default" : v.ToString("0.##");
             
-            if (AnimatronicID.Freddy.GetSelectedAiLevel() == 1 &&
-                AnimatronicID.Bonnie.GetSelectedAiLevel() == 9 &&
-                AnimatronicID.Chica.GetSelectedAiLevel() == 8 &&
-                AnimatronicID.Foxy.GetSelectedAiLevel() == 7)
+            if (NightSettings.GetAi(AnimatronicID.Freddy) == 1 &&
+                NightSettings.GetAi(AnimatronicID.Bonnie) == 9 &&
+                NightSettings.GetAi(AnimatronicID.Chica) == 8 &&
+                NightSettings.GetAi(AnimatronicID.Foxy) == 7)
                 NetworkManager.Singleton.SceneManager.LoadScene("CrashScreen",LoadSceneMode.Single);
         }
 
@@ -243,22 +240,22 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
 
         Text label = row.CreateText("Label", name, 24);
         label.alignment = TextAnchor.MiddleLeft;
-        label.rectTransform.SetAnchors(new Vector2(0,0),new Vector2(1,1));
+        label.rectTransform.SetAnchors(new(0,0),new(1,1));
         label.raycastTarget = false;
 
         Button minus = row.CreateButton("Minus", "–", 28);
         minus.image.color = Color.red;
         minus.GetComponent<RectTransform>()
-            .SetAnchors(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-190,0), new Vector2(-150,0));
+            .SetAnchors(new(1, 0), new(1, 1), new(-190,0), new(-150,0));
 
         Text value = row.CreateText("Value", "", 24);
         value.alignment = TextAnchor.MiddleCenter;
         value.rectTransform.GetComponent<RectTransform>()
-            .SetAnchors(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-140,0), new Vector2(-60,0));
+            .SetAnchors(new(1, 0), new(1, 1), new(-140,0), new(-60,0));
 
         Button plus = row.CreateButton("Plus", "+", 28);
         plus.GetComponent<RectTransform>()
-            .SetAnchors(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-50,0), new Vector2(-10,0));
+            .SetAnchors(new(1, 0), new(1, 1), new(-50,0), new(-10,0));
         plus.image.color = Color.green;
         
 

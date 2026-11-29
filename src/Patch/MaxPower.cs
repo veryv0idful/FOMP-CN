@@ -1,7 +1,7 @@
 
 using HarmonyLib;
 
-namespace CustomNight.Patches;
+namespace CustomNight.Patch;
 
 using static CustomNightManager; 
 

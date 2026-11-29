@@ -77,7 +77,7 @@ public static class ResourceUtil
 
     public static void PlayAudioClip(this AudioClip clip)
     {
-        AudioSource.PlayClipAtPoint(clip, new Vector3(0, 1, -10));
+        AudioSource.PlayClipAtPoint(clip, new(0, 1, -10));
     }
     
 
@@ -89,7 +89,7 @@ public static Texture2D LoadEmbeddedTexture(string resourceName)
     byte[] rgba = DecodePng(png, out int w, out int h);
     if (rgba == null) return null;
 
-    Texture2D texture = new Texture2D(w, h, TextureFormat.RGBA32, false);
+    Texture2D texture = new(w, h, TextureFormat.RGBA32, false);
     texture.hideFlags = HideFlags.HideAndDontSave;
 
     GCHandle pin = GCHandle.Alloc(rgba, GCHandleType.Pinned);
@@ -104,7 +104,7 @@ static byte[] DecodePng(byte[] png, out int w, out int h)
 {
     w = h = 0;
     int colorType = -1, bitDepth = 0, interlace = 0;
-    MemoryStream idat = new MemoryStream();
+    MemoryStream idat = new();
 
     int pos = 8;
     while (pos + 8 <= png.Length)
@@ -134,7 +134,7 @@ static byte[] DecodePng(byte[] png, out int w, out int h)
 
     idat.Position = 2;
     byte[] raw = new byte[(stride + 1) * h];
-    using (DeflateStream ds = new DeflateStream(idat, CompressionMode.Decompress))
+    using (DeflateStream ds = new(idat, CompressionMode.Decompress))
     {
         int read = 0;
         while (read < raw.Length)
@@ -199,8 +199,8 @@ static byte[] DecodePng(byte[] png, out int w, out int h)
 
         Sprite sprite = Sprite.Create(
             texture,
-            new Rect(0, 0, texture.width, texture.height),
-            new Vector2(0.5f, 0.5f),
+            new(0, 0, texture.width, texture.height),
+            new(0.5f, 0.5f),
             100f
         );
 

@@ -1,6 +1,8 @@
 using HarmonyLib;
 using Random = UnityEngine.Random;
 
+namespace CustomNight.Patch;
+
 [HarmonyPatch(typeof(Animatronic._WaitBeforeMoving_d__69), "MoveNext")]
 public static class WaitBeforeMovingPatch
 {

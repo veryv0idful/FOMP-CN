@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using CustomNight.Util;
 
 namespace CustomNight;
@@ -18,7 +19,7 @@ public static class CustomNightManager
     if (!IsHost) yield break;
     while (!IsPlaying) yield return null;
 
-    foreach (AnimatronicID animID in AiManager.AnimatronicIDs) animID.SetCustomAiLevel(animID.GetSelectedAiLevel());
+    foreach (AnimatronicID animID in AiManager.AnimatronicIDs) animID.SetCustomAiLevel(NightSettings.GetAi(animID));
 
     SetNightProperties();
     DebugLogs();
@@ -44,7 +45,7 @@ public static class CustomNightManager
     }
     PowerUtil.SetReservePower(NightSettings.StartingReserveEnergy);
 
-    if (NightSettings.DisableWordle == 1)
+    if (NightSettings.DisableWordle)
     {
       WordleSystem.Instance.gameState.Value = WordleSystem.WordleGameState.Loss;
       PurpleGuyWordleSystem.Instance.gameState.Value = PurpleGuyWordleSystem.WordleGameState.Loss;
@@ -54,19 +55,19 @@ public static class CustomNightManager
   {
     if (!IsPlayingAsHost) return;
     
-    if (NightSettings.ForceJanitorLms == 1 && PlayerRoleManager.Instance.CountPlayersAlive() > 1) PlayerRoleManager.Instance.janitorBehaviour.oxygenServer = 300;
+    if (NightSettings.ForceJanitorLms && PlayerRoleManager.Instance.CountPlayersAlive() > 1) PlayerRoleManager.Instance.janitorBehaviour.oxygenServer = 300;
     
     foreach (AnimatronicID animID in AiManager.AnimatronicIDs)
     {
-      if (animID.GetSelectedAiLevel() == -1) continue;
+      if (NightSettings.GetAi(animID) < 0) continue;
       Animatronic animatronic = animID.GetAnimatronic();
       
-      if (animatronic.timeLeftToMove.Value > animID.GetMaxMovementCoolDown(animID.GetSelectedAiLevel()) && GracePeriodPassed) animatronic.timeLeftToMove.Value = animID.GetMaxMovementCoolDown(animID.GetSelectedAiLevel());
+      if (animatronic.timeLeftToMove.Value > animID.GetMaxMovementCooldown(NightSettings.GetAi(animID)) && GracePeriodPassed) animatronic.timeLeftToMove.Value = animID.GetMaxMovementCooldown(NightSettings.GetAi(animID));
     }
 
-    if (NightSettings.DisableFreddyWind == 1) GlobalCameraSystem.Instance.server_FreddyWind = 0;
+    if (NightSettings.DisableFreddyWind) GlobalCameraSystem.Instance.server_FreddyWind = 0;
 
-    if (NightSettings.InfiniteEnergy == 1 && PlayerRoleManager.Instance.purpleGuyBehaviour.energy.Value != 800)
+    if (NightSettings.InfiniteEnergy && PlayerRoleManager.Instance.purpleGuyBehaviour.energy.Value != 800)
     {
       PlayerRoleManager.Instance.purpleGuyBehaviour.energy.Value = 800;
     }
@@ -102,14 +103,8 @@ public static class CustomNightManager
   private static void DebugLogs()
   {
 #if MELON
-    Melon<CustomNightCore>.Logger.Msg($"SET NIGHT TIME TO {NightSettings.NightTime * 60}s");
-    Melon<CustomNightCore>.Logger.Msg($"SET GRACE PERIOD TO {NightSettings.GracePeriod}s");
-    Melon<CustomNightCore>.Logger.Msg($"SET FOXY PREATTACKS TO {AiManager.GetFoxyPreAttacks(AnimatronicID.Foxy.GetSelectedAiLevel())} ATTACKS");
-    Melon<CustomNightCore>.Logger.Msg($"SET MAX POWER TO {NightSettings.MaxPower}%");
-    Melon<CustomNightCore>.Logger.Msg($"SET STARTING POWER TO {NightSettings.StartingPower}%");
-    Melon<CustomNightCore>.Logger.Msg($"SET STARTING RESERVE POWER TO {NightSettings.StartingReserveEnergy}%");
-    Melon<CustomNightCore>.Logger.Msg($"SET INFINITE PURPLE ENERGY TO {NightSettings.InfiniteEnergy == 1}");
-    Melon<CustomNightCore>.Logger.Msg($"SET DISABLE WORDLE TO {NightSettings.DisableWordle == 1}");
+    foreach ((FieldInfo field, SettingAttribute attr) in CustomNightSettings.Settings)
+      MelonLogger.Msg($"Set {attr.Name} to {field.GetValue(NightSettings)}");
 #endif
   }
 }
