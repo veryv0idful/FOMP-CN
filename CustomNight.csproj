@@ -169,7 +169,6 @@
     <EmbeddedResource Include="assets\Foxy.png" />
     <EmbeddedResource Include="assets\Zap.png" />
     <EmbeddedResource Include="assets\Golden.png" />
-    <EmbeddedResource Include="assets\Maintenance.png" />
   </ItemGroup>
 
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 namespace CustomNight;
 
-public enum AnimatronicID { Freddy, Bonnie, Chica, Foxy, Zap, Golden,Maintenance}
+public enum AnimatronicID { Freddy, Bonnie, Chica, Foxy, Zap, Golden}
 
 public sealed class AnimatronicProfile(float baseCooldown, float decayRate,string displayName = null,string iconName = null,int maxAi = 100,bool isSystem = false, Action<Animatronic, float> onAiSet = null)
 {
@@ -41,7 +41,6 @@ public static class AiManager
             anim.Cast<Foxy>().currentAttackAttempt.Value = (byte)GetFoxyPreAttacks(ai)),
         [AnimatronicID.Zap]    = new(15f, 0.0602f , "Endo","Zap"),
         [AnimatronicID.Golden] = new(20f, 0.0756f , "Golden Freddy","Golden"),
-        [AnimatronicID.Maintenance] = new(0f, 0f , "Maintenance","Maintenance",40, true),
     };
 
 
