@@ -65,7 +65,8 @@ public static class WaitBeforeMovingPatch
             }
             else
             {
-                switch (cams.FreddyWind)
+                freddy.hasStartedMoving.Value = true;
+                switch (cams.server_FreddyWind)
                 {
                     case <= 0f:
                         timeLeftToMove.Value -= dt;
@@ -75,6 +76,8 @@ public static class WaitBeforeMovingPatch
                         break;
                 }
             }
+            
+            
 
 
 

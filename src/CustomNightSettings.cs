@@ -67,6 +67,12 @@ public sealed class CustomNightSettings
 
     [Setting(SettingType.General, "Grace period", 1, 30)]
     public float GracePeriod = 9;
+    
+    [Setting(SettingType.General, "Freddy wind rate", 0, 10,0.01f)]
+    public float WindRate = 0.2f;
+    
+    [Setting(SettingType.General, "Freddy unwind rate", 0, 10, 0.01f)]
+    public float UnWindRate = 0.06f;
 
     [Setting(SettingType.General, "Infinite purple guy energy")]
     public bool InfiniteEnergy = false;
