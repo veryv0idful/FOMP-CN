@@ -83,7 +83,7 @@ public sealed class CustomNightSettings
     [Setting(SettingType.General, "Force janitor last man standing")]
     public bool ForceJanitorLms = false;
     
-    [Setting(SettingType.General, "Alternate freddy movement")]
-    public bool AlternateFreddy = false;
+    [Setting(SettingType.General, "Alternative freddy movement")]
+    public bool AlternativeFreddy = false;
     
 }

@@ -57,7 +57,7 @@ public static class WaitBeforeMovingPatch
             }
             
             
-            bool alternate = CustomNightManager.NightSettings.AlternateFreddy;
+            bool alternate = CustomNightManager.NightSettings.AlternativeFreddy;
             GlobalCameraSystem cams = GlobalCameraSystem.Instance;
 
             if (!alternate)
