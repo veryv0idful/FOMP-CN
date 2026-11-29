@@ -302,9 +302,20 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         string SceneName = SceneManager.GetActiveScene().name;
         if (SceneName != "Lobby" || MultiplayerManager.Instance?.IsHost != true) Shown = false;
         RootCanvas.enabled = Shown;
-        if (!Input.GetKeyDown(KeyCode.F2) || SceneName != "Lobby") return;
-        Shown = !Shown;
-        RefreshContent();
+        
+        
+        if (Input.GetKeyDown(KeyCode.Delete) && Shown)
+        {
+            ResetNightSettings();
+            RefreshContent();
+        }
+
+        
+        if (Input.GetKeyDown(KeyCode.F2) && SceneName == "Lobby")
+        {
+            Shown = !Shown;
+            if (Shown) RefreshContent();
+        }
     }
 
     private void Awake()

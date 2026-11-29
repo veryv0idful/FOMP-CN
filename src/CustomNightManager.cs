@@ -84,9 +84,11 @@ public static class CustomNightManager
       playerBehaviour.SetPower(Mathf.Min(playerBehaviour.server_currentPower, NightSettings.MaxPower));
     }
   }
+
+  public static void ResetNightSettings() => NightSettings = new();
   
 
-  public static void InitInvalidNight()
+  private static void InitInvalidNight()
   {
     foreach (Animatronic anim in AnimatronicManager.Instance.Animatronics)
     {
@@ -99,6 +101,7 @@ public static class CustomNightManager
         anim.gameplayLoop = anim.StartCoroutine(anim.GameplayLoop());
     }
   }
+  
   
   private static void DebugLogs()
   {
