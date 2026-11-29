@@ -8,6 +8,7 @@ public static class WaitBeforeMovingPatch
 {
     static bool Prefix(ref Animatronic._WaitBeforeMoving_d__69 __instance, ref bool __result)
     {
+        if (!CustomNightManager.IsPlayingAsHost) return true;
         Animatronic animatronic = __instance.__4__this;
         NetworkVariable<float> timeLeftToMove = animatronic.timeLeftToMove;
 

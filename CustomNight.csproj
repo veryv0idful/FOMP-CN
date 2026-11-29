@@ -170,7 +170,6 @@
     <EmbeddedResource Include="assets\Zap.png" />
     <EmbeddedResource Include="assets\Golden.png" />
     <EmbeddedResource Include="assets\Maintenance.png" />
-    <EmbeddedResource Include="assets\Keypad.png" />
   </ItemGroup>
 
 

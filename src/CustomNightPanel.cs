@@ -165,7 +165,7 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
             animatronicLayOut.childAlignment = TextAnchor.UpperCenter;
 
             animatronicLayOut.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            animatronicLayOut.constraintCount = AiManager.AnimatronicIDs.Length/2;
+            animatronicLayOut.constraintCount = Mathf.CeilToInt( AiManager.AnimatronicIDs!.Length/2f);
             animatronicLayOut.cellSize = new(190f, 250f);
         }
 

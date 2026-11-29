@@ -15,6 +15,7 @@ public static class GlobalCameraSystem_ManageFreddyMusicWind_Patch
     public static bool Prefix(GlobalCameraSystem __instance)
     {
         Il2CppSystem.Collections.Generic.List<PlayerBehaviour> windingPlayers = __instance.GetPlayersWindingFreddy();
+        if (!CustomNightManager.IsPlayingAsHost) return true;
         if (windingPlayers == null)
         {
             return false;
