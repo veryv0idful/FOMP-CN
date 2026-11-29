@@ -36,6 +36,12 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         GameObject go = new("CustomNightPanel");
         DontDestroyOnLoad(go);
         Instance = go.AddComponent<CustomNightPanel>();
+        
+        foreach (AnimatronicID id in AiManager.AnimatronicIDs)
+        {
+            AnimatronicProfile profile = id.GetProfile();
+            ResourceUtil.LoadEmbeddedSprite($"CustomNight.assets.{profile.IconName ?? id.ToString()}.png");
+        }
     }
 
     public void BuildUI()
