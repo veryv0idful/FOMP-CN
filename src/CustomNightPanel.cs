@@ -133,11 +133,28 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         ClearContent();
         if (CurrentShownType == SettingType.AI)
         {
-            _contentlayout.childForceExpandHeight = true;
-            RectTransform AnimatronicsContent = Content.CreateUIObject("AnimatronicsContent");
+            _contentlayout.childForceExpandHeight = false;
+            _contentlayout.childAlignment = TextAnchor.UpperCenter;
 
-            foreach (AnimatronicID animatronicID in AiManager.AnimatronicIDs)
-                BuildAnimatronicField(AnimatronicsContent.transform, animatronicID);
+            AnimatronicID[] ids = AiManager.AnimatronicIDs;
+            int perRow = Mathf.CeilToInt(ids.Length / 2f);
+
+            for (int i = 0; i < ids.Length; i += perRow)
+            {
+                RectTransform row = Content.CreateUIObject($"Row {i / perRow}");
+                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 250;
+
+                HorizontalLayoutGroup hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+                hlg.spacing = 5;
+                hlg.childAlignment = TextAnchor.UpperCenter;
+                hlg.childControlWidth = true;
+                hlg.childControlHeight = true;
+                hlg.childForceExpandWidth = false;
+                hlg.childForceExpandHeight = false;
+
+                for (int j = i; j < Math.Min(i + perRow, ids.Length); j++)
+                    BuildAnimatronicField(row, ids[j]);
+            }
         }
         else
         {
@@ -150,28 +167,11 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
     {
         AnimatronicProfile animatronicProfile = animatronicID.GetProfile();
         
-        GridLayoutGroup animatronicLayOut = parent.gameObject.GetComponent<GridLayoutGroup>();
-        if (!animatronicLayOut)
-        {
-            animatronicLayOut = parent.gameObject.AddComponent<GridLayoutGroup>();
-            animatronicLayOut.padding = new()
-            {
-                left = 10,
-                right = 10,
-                top = 5,
-                bottom = 10
-            };
-            animatronicLayOut.spacing = new(5, 5);
-            animatronicLayOut.childAlignment = TextAnchor.UpperCenter;
-
-            animatronicLayOut.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            animatronicLayOut.constraintCount = Mathf.CeilToInt( AiManager.AnimatronicIDs!.Length/2f);
-            animatronicLayOut.cellSize = new(190f, 250f);
-        }
-
-        animatronicLayOut.enabled = false;
-
-        RectTransform root = animatronicLayOut.transform.CreateImage(animatronicID.ToString(),new Color(0.2f,0.2f,0.2f)).rectTransform;
+        RectTransform root = parent.CreateImage(animatronicID.ToString(), new Color(0.2f, 0.2f, 0.2f)).rectTransform;
+        LayoutElement le = root.gameObject.AddComponent<LayoutElement>();
+        le.preferredWidth = 190;
+        le.preferredHeight = 250;
+        
         root.gameObject.AddComponent<LayoutElement>().preferredHeight = 250;
 
         Text Title = root.CreateText("Title", animatronicProfile.DisplayName ?? animatronicID.ToString(),25);
@@ -221,7 +221,6 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         plus.AddHoldRepeat(HeldTime => Step(HeldTime,+1));
         UpdateValue();
         
-        animatronicLayOut.enabled = true;
 
         return;
 
