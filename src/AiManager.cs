@@ -41,7 +41,7 @@ public static class AiManager
             anim.Cast<Foxy>().currentAttackAttempt.Value = (byte)GetFoxyPreAttacks(ai)),
         [AnimatronicID.Zap]    = new(15f, 0.0602f , "Endo","Zap"),
         [AnimatronicID.Golden] = new(20f, 0.0756f , "Golden Freddy","Golden"),
-        [AnimatronicID.Maintenance] = new(0f, 0f , "Maintenance","Maintenance",50, true),
+        [AnimatronicID.Maintenance] = new(0f, 0f , "Maintenance","Maintenance",40, true),
         [AnimatronicID.Keypad] = new(0f, 0f , "Security keypad","Keypad",50 , true),
     };
 

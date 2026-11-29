@@ -28,7 +28,7 @@ public static class Maintenance_RandomlyDisableSystems_Patch
                 if (maintenance.currentDifficulty != 0)
                 {
                     float unclampedFactor = ai / 20f;
-                    float waitInterval = Mathf.Max(1f, unclampedFactor * -30f + 60f);
+                    float waitInterval = unclampedFactor * -30f + 60f;
                     __instance.__2__current = new WaitForSeconds(waitInterval);
                 }
                 else
@@ -71,7 +71,7 @@ public static class KeypadSystem_GameplayLoop_Patch
                 {
                     float unclampedFactor = diffValue / 20f;
                     float randomOffset = UnityEngine.Random.Range(0f, 20f);
-                    float waitSeconds = Mathf.Max(1f, unclampedFactor * -20f + 30f + randomOffset);
+                    float waitSeconds = unclampedFactor * -20f + 30f + randomOffset;
                     __instance.__2__current = new WaitForSeconds(waitSeconds);
                 }
                 else
