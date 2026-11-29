@@ -159,9 +159,11 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
             animatronicLayOut.childAlignment = TextAnchor.UpperCenter;
 
             animatronicLayOut.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            animatronicLayOut.constraintCount = 3;
+            animatronicLayOut.constraintCount = AiManager.AnimatronicIDs.Length/2;
             animatronicLayOut.cellSize = new(190f, 250f);
         }
+
+        animatronicLayOut.enabled = false;
 
         RectTransform root = animatronicLayOut.transform.CreateImage(animatronicID.ToString(),new Color(0.2f,0.2f,0.2f)).rectTransform;
         root.gameObject.AddComponent<LayoutElement>().preferredHeight = 250;
@@ -212,23 +214,27 @@ public class CustomNightPanel(IntPtr handle) : MonoBehaviour(handle)
         minus.AddHoldRepeat(HeldTime => Step( HeldTime,-1));
         plus.AddHoldRepeat(HeldTime => Step(HeldTime,+1));
         UpdateValue();
+        
+        animatronicLayOut.enabled = true;
+
         return;
 
         void Step(float heldTime, int dir)
         {
-            if ((get() == 100 && dir > 0) || (get() == -1 && dir < 0)) return;
+            if ((get() == animatronicProfile.MaxAi && dir > 0) || (get() == -1 && dir < 0)) return;
             int holdMultiplier = 1 << Math.Min((int)(heldTime / 0.5f), 6);
             int baseStep = Input.GetKey(KeyCode.LeftShift) ? 5 : 1;
             int step = baseStep * holdMultiplier;
 
-            set(Mathf.Clamp(get() + dir * step, -1, 100));
+            set(Mathf.Clamp(get() + dir * step, -1, animatronicProfile.MaxAi));
             UpdateValue();
 
             if (_blip == null)
                 _blip = ResourceUtil.GetEmbeddedAudioClip("CustomNight.assets.blip.wav", "BLIP");
             _blip.PlayAudioClip();
         }
-        
+
+
     }
 
     public static void BuildField(Transform parent, string name, Func<float> get, Action<float> set,

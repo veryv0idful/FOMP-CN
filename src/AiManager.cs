@@ -1,13 +1,18 @@
 using System.Collections.Generic;
+using System.Linq;
+namespace CustomNight;
 
-namespace CustomNight.Util;
+public enum AnimatronicID { Freddy, Bonnie, Chica, Foxy, Zap, Golden,Maintenance,Keypad }
 
-public enum AnimatronicID { Freddy, Bonnie, Chica, Foxy, Zap, Golden }
-
-public sealed class AnimatronicProfile(float baseCooldown, float decayRate,string displayName = null,string iconName = null, Action<Animatronic, float> onAiSet = null)
+public sealed class AnimatronicProfile(float baseCooldown, float decayRate,string displayName = null,string iconName = null,int maxAi = 100,bool isSystem = false, Action<Animatronic, float> onAiSet = null)
 {
     public string DisplayName { get; } = displayName;
     public string IconName { get; } = iconName;
+    
+    public bool IsSystem { get; } = isSystem;
+
+    public readonly int MaxAi = maxAi;
+    
     
     public Action<Animatronic, float> OnAiSet { get; } = onAiSet;
     
@@ -36,20 +41,25 @@ public static class AiManager
             anim.Cast<Foxy>().currentAttackAttempt.Value = (byte)GetFoxyPreAttacks(ai)),
         [AnimatronicID.Zap]    = new(15f, 0.0602f , "Endo","Zap"),
         [AnimatronicID.Golden] = new(20f, 0.0756f , "Golden Freddy","Golden"),
-        
+        [AnimatronicID.Maintenance] = new(0f, 0f , "Maintenance","Maintenance",50, true),
+        [AnimatronicID.Keypad] = new(0f, 0f , "Security keypad","Keypad",50 , true),
     };
 
 
     public static void SetCustomAiLevel(this AnimatronicID animID, float ai)
     {
         if (ai < 0) return;
-        Animatronic animatronic = animID.GetAnimatronic();
         AnimatronicProfile animProfile = animID.GetProfile();
 
 #if MELON
         Melon<CustomNightCore>.Logger.Msg($"SET {animID.ToString()} AI {ai} || MOVEMENT {animProfile.GetCooldown(ai)}s");
 #endif
-
+        
+        if (animProfile.IsSystem)
+            return;
+        
+        
+        Animatronic animatronic = animID.GetAnimatronic();
         if (ai == 0)
         {
             animatronic.enabled = false;
@@ -65,11 +75,9 @@ public static class AiManager
 
 
     public static int GetFoxyPreAttacks(float ai) => Mathf.Max(Mathf.FloorToInt(ai / 100 * 8) - 1, 0);
-    public static Animatronic GetAnimatronic(this AnimatronicID id) => AnimatronicManager.Instance?.Animatronics[(int)id];
+    public static Animatronic GetAnimatronic(this AnimatronicID id) => !id.GetProfile().IsSystem ? AnimatronicManager.Instance?.Animatronics[(int)id] : null;
     
     public static AnimatronicProfile GetProfile(this AnimatronicID id) =>
         Profiles.TryGetValue(id, out AnimatronicProfile profile) ? profile : new(10f, 0f);
-    
-    public static float GetMaxMovementCooldown(this AnimatronicID id, float ai) => ai < 0 ? id.GetAnimatronic().currentMovementWaitTime.Value : id.GetProfile().GetMaxCooldown(ai);
 }
 

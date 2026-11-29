@@ -57,12 +57,17 @@ public static class CustomNightManager
     
     if (NightSettings.ForceJanitorLms && PlayerRoleManager.Instance.CountPlayersAlive() > 1) PlayerRoleManager.Instance.janitorBehaviour.oxygenServer = 300;
     
+    Zap endo = AnimatronicManager.Instance.zap;
+    if (!endo.enabled) endo.moveSpeed = 0;
+    
     foreach (AnimatronicID animID in AiManager.AnimatronicIDs)
     {
+      var AnimProfile = animID.GetProfile();
       if (NightSettings.GetAi(animID) < 0) continue;
       Animatronic animatronic = animID.GetAnimatronic();
+      if (!animatronic) return;
       
-      if (animatronic.timeLeftToMove.Value > animID.GetMaxMovementCooldown(NightSettings.GetAi(animID)) && GracePeriodPassed) animatronic.timeLeftToMove.Value = animID.GetMaxMovementCooldown(NightSettings.GetAi(animID));
+      if (animatronic.timeLeftToMove.Value > AnimProfile.GetMaxCooldown(NightSettings.GetAi(animID)) && GracePeriodPassed) animatronic.timeLeftToMove.Value = AnimProfile.GetMaxCooldown(NightSettings.GetAi(animID));
     }
     
     if (NightSettings.InfiniteEnergy && PlayerRoleManager.Instance.purpleGuyBehaviour.energy.Value != 800)
@@ -76,10 +81,6 @@ public static class CustomNightManager
       PlayerBehaviour playerBehaviour = PlayerRoleManager.Instance.GetPlayerBehaviourFromRole(role);
       playerBehaviour.SetPower(Mathf.Min(playerBehaviour.server_currentPower, NightSettings.MaxPower));
     }
-
-    Zap endo = AnimatronicManager.Instance.zap;
-
-    if (endo.enabled) endo.moveSpeed = 0;;
     
   }
   
