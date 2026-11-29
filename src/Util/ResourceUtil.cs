@@ -200,10 +200,15 @@ public static class ResourceUtil
         return outPix;
     }
 
+    private static readonly Dictionary<string, Sprite> _spriteCache = new();
+
     public static Sprite LoadEmbeddedSprite(string resourceName)
     {
+        if (_spriteCache.TryGetValue(resourceName, out Sprite cached) && cached)
+            return cached;
+
         Texture2D texture = LoadEmbeddedTexture(resourceName);
-        if (texture == null) return null;
+        if (!texture) return null;
 
         Sprite sprite = Sprite.Create(
             texture,
@@ -212,8 +217,9 @@ public static class ResourceUtil
             100f
         );
 
-        texture.hideFlags = HideFlags.HideAndDontSave;
         sprite.hideFlags = HideFlags.HideAndDontSave;
+
+        _spriteCache[resourceName] = sprite;
         return sprite;
     }
 }
