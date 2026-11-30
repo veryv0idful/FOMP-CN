@@ -36,6 +36,7 @@ public static class CustomNightManager
 
     NightSettings.Save();
     GameManager.Instance.gameEndTime.Value = NightSettings.NightTime * 60;
+    PlayerRoleManager.Instance.partsAndServiceBehaviour.generator.server_MaxChargeTime = NightSettings.MaxChargeTime;
 
     foreach (PlayerRoles role in PlayerRoleManager.Instance.participatingPlayers)
     {

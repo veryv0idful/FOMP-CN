@@ -9,6 +9,7 @@ public enum SettingType
 {
     AI,
     General,
+    Animatronic
 }
 
 public sealed partial class CustomNightSettings{
@@ -25,28 +26,34 @@ public sealed partial class CustomNightSettings{
     public float MaxPower = 100;
 
     [Setting(SettingType.General, "Starting generator reserve", 0, 10000, 5)]
-    public float StartingReserveEnergy = 0f;
-
-    [Setting(SettingType.General, "Grace period", 1, 30)]
-    public float GracePeriod = 9;
+    public float StartingReserveEnergy;
     
-    [Setting(SettingType.General, "Freddy wind rate", 0, 10,0.01f)]
-    public float WindRate = 0.2f;
+    [Setting(SettingType.General, "Max generator charge time",0,100)]
+    public float MaxChargeTime = 23f;
     
-    [Setting(SettingType.General, "Freddy unwind rate", 0, 10, 0.01f)]
-    public float UnWindRate = 0.06f;
-
-    [Setting(SettingType.General, "Infinite purple guy energy")]
-    public bool InfiniteEnergy = false;
-
     [Setting(SettingType.General, "Disable wordle")]
-    public bool DisableWordle = false;
+    public bool DisableWordle;
+    
+    [Setting(SettingType.General, "Infinite purple guy energy")]
+    public bool InfiniteEnergy;
 
     [Setting(SettingType.General, "Force janitor last man standing")]
-    public bool ForceJanitorLms = false;
+    public bool ForceJanitorLms;
+
+    [Setting(SettingType.Animatronic, "Grace period", 1, 30)]
+    public float GracePeriod = 9;
     
-    [Setting(SettingType.General, "Alternative freddy movement")]
-    public bool AlternativeFreddy = false;
+    [Setting(SettingType.Animatronic, "Freddy wind rate", 0, 10,0.01f)]
+    public float WindRate = 0.2f;
+    
+    [Setting(SettingType.Animatronic, "Freddy unwind rate", 0, 10, 0.01f)]
+    public float UnWindRate = 0.06f;
+    
+    [Setting(SettingType.Animatronic, "Alternative freddy movement")]
+    public bool AlternativeFreddy;
+    
+
+
     
 }
 
