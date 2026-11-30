@@ -11,67 +11,7 @@ public enum SettingType
     General,
 }
 
-[AttributeUsage(AttributeTargets.Field)]
-public sealed class SettingAttribute(SettingType type, string name, float min = 0, float max = 1, float step = 1) : Attribute
-{
-    public SettingType Type { get; } = type;
-    public string Name { get; } = name;
-    public float Min { get; } = min;
-    public float Max { get; } = max;
-    public float Step { get; } = step;
-
-    public bool IsToggle(FieldInfo field) => field.FieldType == typeof(bool);
-
-    public float Read(FieldInfo field, object target) => field.GetValue(target) switch
-    {
-        bool boolvalue  => boolvalue ? 1f : 0f,
-        float floatvalue => floatvalue,
-        _       => throw new NotSupportedException(field.FieldType.Name)
-    };
-
-    public void Write(FieldInfo field, object target, float value)
-    {
-        if (IsToggle(field)) { field.SetValue(target, value >= 0.5f); return; }
-
-        value = Mathf.Clamp(value, Min, Max);
-        if (Step > 0) value = Min + Mathf.Round((value - Min) / Step) * Step;
-        field.SetValue(target, value);
-    }
-}
-
-public sealed class CustomNightSettings
-{
-    public int GetAi(AnimatronicID animid) => SelectedAiLevels[(int)animid];
-    public void SetAi(AnimatronicID animid,int ai) => SelectedAiLevels[(int)animid] = ai;
-    
-    private static string SavePath => Path.Combine(AppContext.BaseDirectory, "customnight.json");
-    private static readonly JsonSerializerOptions SaveOptions = new()
-    {
-        IncludeFields = true,
-        WriteIndented = true
-    };
-    
-    public void Save() => File.WriteAllText(SavePath, JsonSerializer.Serialize(this, SaveOptions));
-    public static CustomNightSettings Load()
-    {
-        try
-        {
-            if (!File.Exists(SavePath)) return new();
-            return JsonSerializer.Deserialize<CustomNightSettings>(File.ReadAllText(SavePath), SaveOptions) ?? new CustomNightSettings();
-        }
-        catch
-        {
-            return new();
-        }
-    }
-
-    
-    public static readonly (FieldInfo Field, SettingAttribute Attr)[] Settings =
-        typeof(CustomNightSettings)
-            .GetFields(BindingFlags.Public | BindingFlags.Instance)
-            .Select(field => (Field: field, Attr: field.GetCustomAttribute<SettingAttribute>()))
-            .Where(x => x.Attr != null)
-            .ToArray();
+public sealed partial class CustomNightSettings{
     
     public int[] SelectedAiLevels = [.. Enumerable.Repeat(-1, AiManager.AnimatronicIDs.Length)];
 
@@ -108,4 +48,69 @@ public sealed class CustomNightSettings
     [Setting(SettingType.General, "Alternative freddy movement")]
     public bool AlternativeFreddy = false;
     
+}
+
+public sealed partial class CustomNightSettings
+{
+    public static readonly (FieldInfo Field, SettingAttribute Attr)[] Settings =
+        typeof(CustomNightSettings)
+            .GetFields(BindingFlags.Public | BindingFlags.Instance)
+            .Select(field => (Field: field, Attr: field.GetCustomAttribute<SettingAttribute>()))
+            .Where(x => x.Attr != null)
+            .ToArray();
+    
+    public int GetAi(AnimatronicID animid) => SelectedAiLevels[(int)animid];
+    public void SetAi(AnimatronicID animid, int ai) => SelectedAiLevels[(int)animid] = ai;
+
+    private static string SavePath => Path.Combine(AppContext.BaseDirectory, "customnight.json");
+
+    private static readonly JsonSerializerOptions SaveOptions = new()
+    {
+        IncludeFields = true,
+        WriteIndented = true
+    };
+
+    public void Save() => File.WriteAllText(SavePath, JsonSerializer.Serialize(this, SaveOptions));
+
+    public static CustomNightSettings Load()
+    {
+        try
+        {
+            if (!File.Exists(SavePath)) return new();
+            return JsonSerializer.Deserialize<CustomNightSettings>(File.ReadAllText(SavePath), SaveOptions) ??
+                   new CustomNightSettings();
+        }
+        catch
+        {
+            return new();
+        }
+    }
+}
+
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class SettingAttribute(SettingType type, string name, float min = 0, float max = 1, float step = 1) : Attribute
+{
+    public SettingType Type { get; } = type;
+    public string Name { get; } = name;
+    public float Min { get; } = min;
+    public float Max { get; } = max;
+    public float Step { get; } = step;
+
+    public bool IsToggle(FieldInfo field) => field.FieldType == typeof(bool);
+
+    public float Read(FieldInfo field, object target) => field.GetValue(target) switch
+    {
+        bool boolvalue  => boolvalue ? 1f : 0f,
+        float floatvalue => floatvalue,
+        _       => throw new NotSupportedException(field.FieldType.Name)
+    };
+
+    public void Write(FieldInfo field, object target, float value)
+    {
+        if (IsToggle(field)) { field.SetValue(target, value >= 0.5f); return; }
+
+        value = Mathf.Clamp(value, Min, Max);
+        if (Step > 0) value = Min + Mathf.Round((value - Min) / Step) * Step;
+        field.SetValue(target, value);
+    }
 }
