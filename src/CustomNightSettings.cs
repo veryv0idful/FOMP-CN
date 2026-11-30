@@ -1,6 +1,7 @@
+using System.IO;
 using System.Linq;
 using System.Reflection;
-using CustomNight.Util;
+using System.Text.Json;
 
 namespace CustomNight;
 
@@ -42,6 +43,27 @@ public sealed class CustomNightSettings
 {
     public int GetAi(AnimatronicID animid) => SelectedAiLevels[(int)animid];
     public void SetAi(AnimatronicID animid,int ai) => SelectedAiLevels[(int)animid] = ai;
+    
+    private static string SavePath => Path.Combine(AppContext.BaseDirectory, "customnight.json");
+    private static readonly JsonSerializerOptions SaveOptions = new()
+    {
+        IncludeFields = true,
+        WriteIndented = true
+    };
+    
+    public void Save() => File.WriteAllText(SavePath, JsonSerializer.Serialize(this, SaveOptions));
+    public static CustomNightSettings Load()
+    {
+        try
+        {
+            if (!File.Exists(SavePath)) return new();
+            return JsonSerializer.Deserialize<CustomNightSettings>(File.ReadAllText(SavePath), SaveOptions) ?? new CustomNightSettings();
+        }
+        catch
+        {
+            return new();
+        }
+    }
 
     
     public static readonly (FieldInfo Field, SettingAttribute Attr)[] Settings =
@@ -51,7 +73,7 @@ public sealed class CustomNightSettings
             .Where(x => x.Attr != null)
             .ToArray();
     
-    private int[] SelectedAiLevels = [.. Enumerable.Repeat(-1, AiManager.AnimatronicIDs.Length)];
+    public int[] SelectedAiLevels = [.. Enumerable.Repeat(-1, AiManager.AnimatronicIDs.Length)];
 
     [Setting(SettingType.General, "Night minutes", 1, 360)]
     public float NightTime = 6;

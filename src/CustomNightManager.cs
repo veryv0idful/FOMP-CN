@@ -12,7 +12,7 @@ public static class CustomNightManager
   public static bool IsPlayingAsHost => IsHost && IsPlaying;
   
   public static bool GracePeriodPassed => GameManager.Instance.currentGameTime.Value >= NightSettings.GracePeriod;
-  public static CustomNightSettings NightSettings { get; private set; } = new();
+  public static CustomNightSettings NightSettings { get; private set; } = CustomNightSettings.Load();
 
   internal static IEnumerator SetUpCustomNight()
   {
@@ -34,6 +34,7 @@ public static class CustomNightManager
   {
     if (!IsPlayingAsHost) return;
 
+    NightSettings.Save();
     GameManager.Instance.gameEndTime.Value = NightSettings.NightTime * 60;
 
     foreach (PlayerRoles role in PlayerRoleManager.Instance.participatingPlayers)
