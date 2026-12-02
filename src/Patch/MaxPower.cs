@@ -79,6 +79,9 @@ public static class FoxyRemovePowerPatch
 {
     private static bool Prefix(PlayerBehaviour __instance, float drainAmount)
     {
+
+        if (__instance.playerRole == PlayerRoles.Janitor) return false;
+        
         if (__instance.server_currentPower > NightSettings.MaxPower)
             __instance.server_currentPower = NightSettings.MaxPower;
         __instance.server_currentPower -= drainAmount;
