@@ -4,7 +4,7 @@ namespace CustomNight;
 
 public enum AnimatronicID { Freddy, Bonnie, Chica, Foxy, Zap, Golden}
 
-public sealed class AnimatronicProfile(float baseCooldown, float decayRate,string displayName = null,string iconName = null,int maxAi = 100,bool isSystem = false, Action<Animatronic, float> onAiSet = null)
+public sealed class AnimatronicProfile(float baseCooldown, float night7Cooldown,string displayName = null,string iconName = null,int maxAi = 100,bool isSystem = false, Action<Animatronic, float> onAiSet = null)
 {
     public string DisplayName { get; } = displayName;
     public string IconName { get; } = iconName;
@@ -12,6 +12,8 @@ public sealed class AnimatronicProfile(float baseCooldown, float decayRate,strin
     public bool IsSystem { get; } = isSystem;
 
     public readonly int MaxAi = maxAi;
+
+    private readonly float _decayRate = Mathf.Log(baseCooldown / night7Cooldown) / 20f;
     
     
     public Action<Animatronic, float> OnAiSet { get; } = onAiSet;
@@ -21,7 +23,7 @@ public sealed class AnimatronicProfile(float baseCooldown, float decayRate,strin
     {
         <= 0   => float.PositiveInfinity,
         >= 100 => 0.001f,
-        _      => baseCooldown * Mathf.Exp(-decayRate * ai),
+        _      => baseCooldown * Mathf.Exp(-_decayRate * ai),
     };
 
     public float GetMaxCooldown(float ai) => GetCooldown(ai) * 3;
@@ -34,13 +36,13 @@ public static class AiManager
     
     private static readonly Dictionary<AnimatronicID, AnimatronicProfile> Profiles = new()
     {
-        [AnimatronicID.Freddy] = new(20f, 0.0756f, "Freddy","Freddy"),
-        [AnimatronicID.Bonnie] = new(6f,  0.0203f , "Bonnie","Bonnie"),
-        [AnimatronicID.Chica]  = new(7f,  0.0254f, "Chica","Chica"),
-        [AnimatronicID.Foxy] = new(10f, 0.0445f, "Foxy","Foxy", onAiSet:(anim, ai) =>
+        [AnimatronicID.Freddy] = new(15f, 5f, "Freddy","Freddy"),
+        [AnimatronicID.Bonnie] = new(6f,  3.5f , "Bonnie","Bonnie"),
+        [AnimatronicID.Chica]  = new(7f,  3.8f, "Chica","Chica"),
+        [AnimatronicID.Foxy] = new(7f, 4.11f, "Foxy","Foxy", onAiSet:(anim, ai) =>
             anim.Cast<Foxy>().currentAttackAttempt.Value = (byte)GetFoxyPreAttacks(ai)),
-        [AnimatronicID.Zap]    = new(15f, 0.0602f , "Endo","Zap"),
-        [AnimatronicID.Golden] = new(20f, 0.0756f , "Golden Freddy","Golden"),
+        [AnimatronicID.Zap]    = new(10f, 4f , "Endo","Zap"),
+        [AnimatronicID.Golden] = new(15f, 5f , "Golden Freddy","Golden"), //yeah i have no idea how golden freddy moves
     };
 
 
