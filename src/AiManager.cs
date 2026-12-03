@@ -78,6 +78,6 @@ public static class AiManager
     public static Animatronic GetAnimatronic(this AnimatronicID id) => !id.GetProfile().IsSystem ? AnimatronicManager.Instance?.Animatronics[(int)id] : null;
     
     public static AnimatronicProfile GetProfile(this AnimatronicID id) =>
-        Profiles.TryGetValue(id, out AnimatronicProfile profile) ? profile : new(10f, 0f);
+        Profiles.TryGetValue(id, out AnimatronicProfile profile) ? profile : throw new ArgumentOutOfRangeException(nameof(id), id, "No profile registered for this animatronic.");
 }
 
