@@ -75,6 +75,10 @@
       <HintPath>$(MELONLOADER)/Il2CppAssemblies/UnityEngine.TextRenderingModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Unity.Services.Lobbies.dll">
+      <HintPath>$(MELONLOADER)/Il2CppAssemblies/Unity.Services.Lobbies.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
 
@@ -146,7 +150,10 @@
       <HintPath>$(BEPINEX)/interop/UnityEngine.TextRenderingModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    
+    <Reference Include="Unity.Services.Lobbies.dll">
+      <HintPath>$(BEPINEX)/interop/Unity.Services.Lobbies.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)'=='MELON'">
