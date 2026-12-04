@@ -11,6 +11,6 @@ public static class LobbyNamePatch
     [HarmonyPriority(Priority.First)]
     public static void Prefix(ref string lobbyName, ref CreateLobbyOptions options)
     {
-        lobbyName = lobbyName.Remove(lobbyName.Length - 8) + " (Custom Night)";
+        lobbyName = lobbyName.Remove(lobbyName.Length - 8) + " (Custom)";
     }
 }
